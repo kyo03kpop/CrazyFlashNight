@@ -117,8 +117,8 @@ class org.flashNight.arki.item.drug.effects.BuffEffect implements IDrugEffect {
         // 创建MetaBuff
         var metaBuff:MetaBuff = new MetaBuff(childBuffs, components, 0);
 
-        // 添加到BuffManager
-        metaBuff.hudInfo = {name:ctx.itemName, description:"药剂效果，影响属性：" + property, polarity:"neutral", stacks:0};
+        var polarity:String = (buffId != null && String(buffId).indexOf("debuff_") == 0) ? "harm" : "neutral";
+        metaBuff.hudInfo = {name:ctx.itemName, description:"药剂效果，影响属性：" + property, polarity:polarity, stacks:0};
         if (ctx.hudSource != null) metaBuff.hudInfo.source = ctx.hudSource;
         var registeredId:String = buffManager.addBuff(metaBuff, buffId);
         ctx.registerDomainBuffId(registeredId);

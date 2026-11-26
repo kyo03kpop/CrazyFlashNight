@@ -1780,6 +1780,63 @@ class org.flashNight.arki.component.Buff.BuffManager {
     }
 
     /**
+     * 按净化强度缩短已登记、仍处于计时中的 debuff_ MetaBuff。
+     * 减时后剩余不超过 15 帧时，先将计时器归零，再登记待移除。
+     * 调用方可在 removed > 0 时调用 update(0) 提交待移除项。
+     *
+     * @param value 净化强度（有限正数）
+     * @return Object {removed: Number, reduced: Number, affected: Number}
+     */
+    public function purifyDebuffs(value:Number):Object {
+        if (isNaN(value) || !isFinite(value) || !(value > 0)) {
+            return {removed: 0, reduced: 0, affected: 0};
+        }
+
+        var toRemove:Array = [];
+        var reduced:Number = 0;
+
+        for (var id:String in this._byExternalId) {
+            if (id.indexOf("debuff_") != 0) continue;
+
+            var buff:IBuff = this._byExternalId[id];
+            if (!buff || buff.isPod() || !buff.isActive()) continue;
+
+            var meta:MetaBuff = MetaBuff(buff);
+            if (!meta || meta.isDestroyed()) continue;
+            var timer:TimeLimitComponent = meta.getPrimaryTimer();
+            if (timer == null) continue;
+
+            var remain:Number = timer.getRemaining();
+            // 移除回调可再次净化，已归零的实例必须跳过。
+            if (isNaN(remain) || !isFinite(remain) || !(remain > 0)) continue;
+
+            var cutByRatio:Number = Math.ceil(remain * value / (value + 25));
+            var cutByFlat:Number = Math.floor(value * 6);
+            var cutFrames:Number = (cutByRatio > cutByFlat) ? cutByRatio : cutByFlat;
+            var newRemain:Number = remain - cutFrames;
+            if (!isFinite(cutByRatio) || !isFinite(cutByFlat) || !isFinite(cutFrames) ||
+                !isFinite(newRemain) || !(cutFrames > 0)) continue;
+
+            if (newRemain <= 15) {
+                timer.setRemaining(0);
+                toRemove.push(id);
+            } else {
+                timer.setRemaining(newRemain);
+                reduced++;
+            }
+        }
+
+        var removed:Number = 0;
+        for (var i:Number = 0; i < toRemove.length; i++) {
+            if (this.removeBuff(toRemove[i])) {
+                removed++;
+            }
+        }
+
+        return {removed: removed, reduced: reduced, affected: removed + reduced};
+    }
+
+    /**
      * 根据ID前缀批量获取Buff
      *
      * [Phase B] 只遍历_byExternalId，用户不应使用内部ID前缀

@@ -138,7 +138,6 @@ _root.gameCommands["openTabletWeb"] = function():Void {
 };
 
 _root.gameCommands["safeExit"] = function() {
-    if(org.flashNight.arki.scene.Cf6SoldierLoot.deferSafeExit())return;
     // 安全退出界面已迁移到 Launcher Web 侧
     // 只触发存盘，sv:1/sv:2/sv:3 分别通知存盘中/成功/失败
     _root.仓库标志 = 0;
@@ -298,6 +297,7 @@ _root.notifyGameReset = function() {
 // 任何新增暂停观察者必须走 PauseManager.subscribe；禁止裸 _root.watch("暂停", ...)（会覆盖 PauseManager 的回调）
 org.flashNight.arki.pause.PauseManager.install();
 org.flashNight.arki.pause.PauseManager.subscribe(function(newVal, oldVal, tag):Void {
+    org.flashNight.arki.render.CombatFxBridge.onPauseChanged(newVal, oldVal);
     org.flashNight.arki.render.FrameBroadcaster.pushUiState("p:" + (newVal ? "1" : "0"));
     System.IME.setEnabled(false);
 }, null);

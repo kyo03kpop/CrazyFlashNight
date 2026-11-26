@@ -1,30 +1,27 @@
 ﻿import org.flashNight.arki.item.drug.IDrugEffect;
 import org.flashNight.arki.item.drug.DrugContext;
 import org.flashNight.arki.component.Buff.BuffManager;
+import org.flashNight.arki.unit.UnitComponent.Targetcache.FactionManager;
+import org.flashNight.arki.unit.UnitComponent.Targetcache.TargetCacheManager;
+import org.flashNight.naki.DataStructures.Dictionary;
 
 /**
  * PurifyEffect - 净化效果词条
  *
- * 清除负面状态：减少麻痹值、降低地形伤害系数、可选清除debuff。
+ * 保护麻痹抗性，并缩短或移除仍处于计时中的 debuff_ 状态。
  *
  * XML配置示例:
- * <effect type="purify" value="50" scaleWithAlchemy="true"/>
- * <effect type="purify" value="30" clearDebuffs="debuff_"/>
+ * <effect type="purify" value="50" scaleWithAlchemy="true" />
+ * <effect type="purify" value="15" target="group" />
  *
  * 参数说明:
- * - value: 净化强度值（影响麻痹值和地形伤害系数的计算）
- * - scaleWithAlchemy: 是否应用炼金加成（默认true）
- * - clearDebuffs: 要清除的debuff的ID前缀（可选，多个用逗号分隔）
- * - terrainDamageBase: 地形伤害系数的基准值（默认0.09）
- * - terrainDamageFactor: 地形伤害系数的衰减因子（默认20）
- * - paralysisMultiplier: 麻痹值减少的倍率（默认-10）
- *
- * 计算公式:
- * - 麻痹值 = paralysisMultiplier * 净化量
- * - 地形伤害系数 = terrainDamageBase + (当前系数 - terrainDamageBase) * terrainDamageFactor / 净化量
+ * - value: 净化强度值
+ * - target: 作用范围（"self" 默认单体；"group" 作用于友军缓存中的自身及存活友军）
+ * - scaleWithAlchemy: 是否应用炼金加成（默认 true）
+ * - paralysisMultiplier: 麻痹值倍率（默认 -10），保留原值与倍率乘积中较低者
  *
  * @author FlashNight
- * @version 1.0
+ * @version 2.0
  */
 class org.flashNight.arki.item.drug.effects.PurifyEffect implements IDrugEffect {
 
@@ -40,49 +37,69 @@ class org.flashNight.arki.item.drug.effects.PurifyEffect implements IDrugEffect 
         if (!ctx || !ctx.target) return false;
 
         var value:Number = Number(effectData.value);
-        if (isNaN(value)) value = 0;
-
-        // XMLParser 会把 "true"/"false" 转成 Boolean，需要同时兼容两种情况
-        var scaleWithAlchemy:Boolean = effectData.scaleWithAlchemy !== false;
-
-        // 应用炼金加成
+        // XMLParser 会把 "true"/"false" 转成 Boolean，需要同时兼容两种情况。
+        var scaleWithAlchemy:Boolean = (effectData.scaleWithAlchemy !== false && effectData.scaleWithAlchemy != "false");
         if (scaleWithAlchemy) {
             value = ctx.calcPurifyWithAlchemy(value);
         }
-
-        // 获取配置参数（使用默认值）
-        var terrainDamageBase:Number = Number(effectData.terrainDamageBase);
-        if (isNaN(terrainDamageBase)) terrainDamageBase = 0.09;
-
-        var terrainDamageFactor:Number = Number(effectData.terrainDamageFactor);
-        if (isNaN(terrainDamageFactor)) terrainDamageFactor = 20;
+        if (isNaN(value) || !isFinite(value) || !(value > 0)) return true;
 
         var paralysisMultiplier:Number = Number(effectData.paralysisMultiplier);
-        if (isNaN(paralysisMultiplier)) paralysisMultiplier = -10;
+        if (isNaN(paralysisMultiplier) || !isFinite(paralysisMultiplier)) paralysisMultiplier = -10;
+        var paralysisFloor:Number = paralysisMultiplier * value;
+        var hasParalysisFloor:Boolean = !isNaN(paralysisFloor) && isFinite(paralysisFloor);
 
-        var target:Object = ctx.target;
+        var caster:Object = ctx.target;
+        var isGroup:Boolean = (effectData.target == "group");
+        var snapshot:Array;
+        var casterUid:Number;
+        var memberUids:Array;
+        if (isGroup) {
+            if (typeof caster == "movieclip") {
+                if (caster._parent == undefined || caster._deInitialized === true) return true;
+                casterUid = Dictionary.getStaticUID(caster);
+            }
+            var allies:Array = TargetCacheManager.getCachedAlly(caster, 5);
+            if (!allies || allies.length == 0) return true;
+            snapshot = allies.slice();
 
-        // 1. 减少地形伤害系数
-        if (_root.地形伤害系数 && value > 0) {
-            _root.地形伤害系数 = terrainDamageBase +
-                (_root.地形伤害系数 - terrainDamageBase) * terrainDamageFactor / value;
+            // AVM1 的旧 MovieClip 引用可能指向同路径的新单位，施放前一并捕获实例身份。
+            memberUids = [];
+            for (var j:Number = 0; j < snapshot.length; j++) {
+                var member:Object = snapshot[j];
+                if (typeof member == "movieclip" && member._parent != undefined) {
+                    memberUids[j] = Dictionary.getStaticUID(member);
+                }
+            }
+        } else {
+            snapshot = [caster];
         }
 
-        // 2. 减少麻痹值
-        target.麻痹值 = paralysisMultiplier * value;
+        for (var i:Number = 0; i < snapshot.length; i++) {
+            var unit:Object = snapshot[i];
+            if (!unit) continue;
+            if (isGroup) {
+                if (casterUid !== undefined && (caster._parent == undefined ||
+                    caster._deInitialized === true || caster.__dictUID !== casterUid)) break;
+                if (!(unit.hp > 0) || unit._deInitialized === true) continue;
+                if (typeof unit == "movieclip" && (unit._parent == undefined ||
+                    memberUids[i] === undefined ||
+                    unit.__dictUID !== memberUids[i])) continue;
+                if (unit !== caster && !FactionManager.areUnitsAllies(caster, unit)) continue;
+            }
 
-        // 3. 清除debuff（可选）
-        var clearDebuffs:String = effectData.clearDebuffs;
-        if (clearDebuffs && clearDebuffs.length > 0 && target.buffManager) {
-            var buffManager:BuffManager = target.buffManager;
-            var prefixes:Array = clearDebuffs.split(",");
-            for (var i:Number = 0; i < prefixes.length; i++) {
-                var prefix:String = prefixes[i];
-                // 去除首尾空格
-                while (prefix.charAt(0) == " ") prefix = prefix.substring(1);
-                while (prefix.charAt(prefix.length - 1) == " ") prefix = prefix.substring(0, prefix.length - 1);
-                if (prefix.length > 0) {
-                    buffManager.removeBuffsByIdPrefix(prefix);
+            if (hasParalysisFloor) {
+                var curParalysis:Number = Number(unit.麻痹值);
+                if (unit.麻痹值 == undefined || unit.麻痹值 == null || isNaN(curParalysis) || curParalysis > paralysisFloor) {
+                    unit.麻痹值 = paralysisFloor;
+                }
+            }
+
+            var buffManager:BuffManager = unit.buffManager;
+            if (buffManager) {
+                var purifyResult:Object = buffManager.purifyDebuffs(value);
+                if (purifyResult && purifyResult.removed > 0) {
+                    buffManager.update(0);
                 }
             }
         }

@@ -91,10 +91,8 @@ class org.flashNight.arki.item.RewardInboxService {
      * 打开失败不回滚奖励；玩家仍可从角色构筑的“待领取”入口继续领取。
      */
     public static function requestOpenPanel():Boolean {
-        if (_root._saveExt.rewardInbox.v === 2) {
-            try { _root.发布消息("补给已存入暂存区，可从物品页整理。"); } catch (noticeError) { }
-            return true;
-        }
+        // v2 投送通知由候选终结回调发布，旧时间线调用保持兼容。
+        if (_root._saveExt.rewardInbox.v === 2) return true;
         var authority:Object = materializeAuthority();
         var transport:Object = _root == null ? null : _root.server;
         if (authority == null || transport == null
@@ -138,7 +136,9 @@ class org.flashNight.arki.item.RewardInboxService {
                 || !ItemUtil.isItem(packName)) {
             return {success:false, error:"invalid_supply_delivery"};
         }
-        if (_stashDelivery != null) return _stashDelivery(packName, sourceKey, supplySessionPrefix());
+        if (_stashDelivery != null) {
+            return _stashDelivery(packName, sourceKey, supplySessionPrefix());
+        }
         var feature:Object = ensureFeature();
         if (feature == null) return {success:false, error:"service_not_ready"};
         if (inspectRootLane(feature).quarantined === true) {
@@ -182,7 +182,7 @@ class org.flashNight.arki.item.RewardInboxService {
                 || _root._saveExt == null || typeof _root._saveExt != "object") {
             return false;
         }
-        var feature:Object = _root._saveExt.rewardInbox;
+        var feature:Object = org.flashNight.arki.item.RewardStashService.committedFeature();
         if (feature != null && feature.v === 2) feature = feature.legacy;
         if (feature == null || typeof feature != "object" || feature.v != VERSION
                 || !(feature.supplyKeys instanceof Array)) return false;

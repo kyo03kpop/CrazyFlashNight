@@ -1,16 +1,16 @@
 {
   "catalog": {
     "archiveOrderFirst": 0,
-    "archiveOrderLast": 235,
+    "archiveOrderLast": 236,
     "authoredDirectPurposeReferenceCount": 27,
     "directPurposeCount": 2,
-    "entryCount": 236,
-    "equipmentTuningDistinctCount": 114,
-    "machineDerivedEquipmentTuningCount": 108,
+    "entryCount": 237,
+    "equipmentTuningDistinctCount": 115,
+    "machineDerivedEquipmentTuningCount": 109,
     "path": "data/dictionaries/material_catalog.xml",
     "schemaVersion": 1,
     "typeCounts": {
-      "equipment_mod": 108,
+      "equipment_mod": 109,
       "food": 50,
       "general": 78
     }
@@ -49,7 +49,7 @@
   "inputs": [
     {
       "path": "data/dictionaries/material_catalog.xml",
-      "sha256": "98F29A8969337743193025EF21BAD3C0058CE44D0C714C7B33AE9F02754F3731"
+      "sha256": "DC4E5B1230D563F33163FBB8CF2173DDF79217CA54BC5C0CCE0F6892B5DA33B3"
     },
     {
       "path": "data/items/list.xml",
@@ -65,15 +65,15 @@
     },
     {
       "path": "data/items/消耗品_药剂.xml",
-      "sha256": "DDA70D541217333A7D499DE92D7DB1676BC7301065FE1514858D89E286E32207"
+      "sha256": "3CE684D09F968D72EE071DBB2A80A38DE39313ED6CCD1330EE2DDC73413AC78E"
     },
     {
       "path": "data/items/消耗品_药剂_食品.xml",
-      "sha256": "431D31B569A911FD614ED7260E720BFD459FCDFE85F0811943654F857CB2DB4F"
+      "sha256": "B959CE92B8C84DD31920DA7FD287D49192205515666BA3B6A96C53253C28E7BC"
     },
     {
       "path": "data/items/消耗品_药剂_九龙.xml",
-      "sha256": "A9B4A15CA280075E91C95F49FD6AC8EA40A54234D5AA0B43BFE6BB4095FEAF90"
+      "sha256": "71273470D9A5B6D74945024FA783DB87648D1968B982EA906A7855FE12FBD0AD"
     },
     {
       "path": "data/items/消耗品_战场补给.xml",
@@ -85,7 +85,7 @@
     },
     {
       "path": "data/items/收集品_材料_插件.xml",
-      "sha256": "E79ADD7A13A632C48A05FA3EBB9B755F1C30A78E9E93BF4E65337C50C6DEF37D"
+      "sha256": "3D03609EAD088983C9FBEC37FDD59A9ED94E7BB0AFC5C105F25DF2ED95E6B5A0"
     },
     {
       "path": "data/items/消耗品_手雷.xml",
@@ -113,15 +113,15 @@
     },
     {
       "path": "data/items/防具_0-19级.xml",
-      "sha256": "C961B583B2EC70EB33DD0B6CFF0F8BFFAF3FEADF4F1E01CE576E26DA6CFFF41F"
+      "sha256": "A10C924FECF48197F09306AC4274F61F0CF89EB1EB219AFF379AB38E92C7FE38"
     },
     {
       "path": "data/items/防具_20-39级.xml",
-      "sha256": "CBD7BB4EDCE7F17332EC5AB30C0246AFB8955A8B0F29D79FED3F0769C4F7B491"
+      "sha256": "085D4171847A27CA4F3F2D884F9F86B93A57A5D5094A1501486091135FA5BF6A"
     },
     {
       "path": "data/items/防具_40+级.xml",
-      "sha256": "FF037C551BFF2D8E81B3E393DFE8773A7A43307B28C935CE0A5D3A47CAB6B78C"
+      "sha256": "8413825A90FF4DC35DB3C5115BC2C08EA041FF050985044C72A5280F1CE84F9B"
     },
     {
       "path": "data/items/武器_刀_默认.xml",
@@ -209,7 +209,7 @@
     },
     {
       "path": "data/items/武器_手枪_大威力手枪.xml",
-      "sha256": "969DB611FDAB84ED98F0B0E32C85650276CA5CAA48E0127C3D6F011CC6E1DAF6"
+      "sha256": "C92F5A5A0C6D5A5CD53E4D198C9046B2C9D6C82053D434274912AB9046D9A51C"
     },
     {
       "path": "data/items/武器_手枪_手枪.xml",
@@ -297,11 +297,11 @@
     },
     {
       "path": "data/items/equipment_mods/ui_presentation.xml",
-      "sha256": "36A29B67EB2C72CA76C965EC21950C1D86CC8F41BC7AB4A5A7AC3891D31CEA25"
+      "sha256": "FB645615371238F209469890ADDF587B8E4351BC3C4C80C9390E28CF07FB214A"
     },
     {
       "path": "data/items/equipment_mods/低级材料_防具专用.xml",
-      "sha256": "89C7DF98C831F4BA57F7097A831ED379418DA7A98B7295DA7DA6B65FE581668B"
+      "sha256": "B01CC4EA7CCC6CA31DC479467B3F74B39C8D450F0A9BD1C4CD1E279A710C885B"
     },
     {
       "path": "data/items/equipment_mods/低级材料_枪械专用.xml",
@@ -393,7 +393,7 @@
     },
     {
       "path": "scripts/类定义/org/flashNight/arki/item/EquipmentTuningService.as",
-      "sha256": "35057020731CF09C9C1C88AD38E73A828C1A085C47FABCFABA0D67946FD7E27C"
+      "sha256": "91BBBD0019A899BB1C00DD6F687C584C7744FC10E46A86E8E9D4423B5E39304B"
     },
     {
       "path": "data/infrastructure/infrastructure.xml",
@@ -414,5 +414,5 @@
     "sha256": "012D1415B7DA4E78F05E06D5728B1F33EF6E767A627DB35993E91A8EAEC3DDC8"
   },
   "schema": "cf7.material-dictionary-generated.v2",
-  "sourceDigest": "C43363A7D8B062F8C7D68C3A67D14CF70E1BBFF82587241FDE326D1D3FA1501D"
+  "sourceDigest": "AF5B4869108BC9EA2DA35C0574066A08DFF724941592B824DF8F55E9A0654400"
 }
